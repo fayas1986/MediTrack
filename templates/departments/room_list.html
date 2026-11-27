@@ -1,67 +1,59 @@
 {% extends 'base.html' %}
+{% block title %}Beds &amp; Rooms | Hospital Management{% endblock %}
+
 {% block content %}
-<style>
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-    .page-header h1 { font-size: 1.5rem; font-weight: 700; color: #1a1a1a; }
-    .btn { padding: 0.5rem 1.2rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; border: none; transition: background 0.2s; }
-    .btn-primary { background: #0a8a8a; color: white; }
-    .btn-primary:hover { background: #077070; }
-    .btn-secondary { background: #f0f0f0; color: #444; }
-    .btn-danger { background: #fef0f0; color: #c0392b; border: 1px solid #fcd0d0; }
-    .card { background: white; border: 1px solid #e8e8e8; border-radius: 12px; overflow: hidden; }
-    table { width: 100%; border-collapse: collapse; }
-    th { background: #f8f8f8; padding: 0.75rem 1rem; text-align: left; font-size: 0.8rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid #e8e8e8; }
-    td { padding: 0.85rem 1rem; font-size: 0.875rem; color: #333; border-bottom: 1px solid #f0f0f0; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #fafafa; }
-    .actions { display: flex; gap: 0.5rem; }
-    .badge { padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-    .badge-available { background: #f0faf0; color: #27ae60; }
-    .badge-occupied { background: #fef0f0; color: #c0392b; }
-    .badge-maintenance { background: #fffbe6; color: #d4a017; }
-</style>
-<div class="page-header">
-    <h1>Rooms</h1>
-    <a href="{% url 'room_add' %}" class="btn btn-primary">+ Add Room</a>
+<div class="page-header-row">
+    <div>
+        <h1 class="section-title">Beds &amp; Rooms</h1>
+        <p class="section-subtitle">Track room availability, bed capacity, and daily rates across departments.</p>
+    </div>
+    <div class="actions">
+        <a href="{% url 'room_add' %}" class="btn btn-primary">+ Add Room</a>
+    </div>
 </div>
-<div class="card">
-    <table>
-        <thead>
-            <tr>
-                <th>Room No.</th>
-                <th>Type</th>
-                <th>Department</th>
-                <th>Status</th>
-                <th>Daily Rate</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for room in rooms %}
-            <tr>
-                <td><strong>{{ room.room_number }}</strong></td>
-                <td>{{ room.room_type }}</td>
-                <td>{{ room.department }}</td>
-                <td>
-                    <span class="badge
-                        {% if room.status == 'Available' %}badge-available
-                        {% elif room.status == 'Occupied' %}badge-occupied
-                        {% else %}badge-maintenance{% endif %}">
-                        {{ room.status }}
-                    </span>
-                </td>
-                <td>&#8369;{{ room.daily_rate }}</td>
-                <td>
-                    <div class="actions">
-                        <a href="{% url 'room_edit' room.pk %}" class="btn btn-secondary">Edit</a>
-                        <a href="{% url 'room_delete' room.pk %}" class="btn btn-danger">Delete</a>
-                    </div>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="6" style="text-align:center; color:#999; padding:2rem;">No rooms found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+
+<div class="table-card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Room No.</th>
+                    <th>Type</th>
+                    <th>Department</th>
+                    <th>Beds</th>
+                    <th>Status</th>
+                    <th>Daily Rate</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td><strong>{{ room.room_number }}</strong></td>
+                    <td>{{ room.room_type }}</td>
+                    <td>{{ room.department }}</td>
+                    <td>{{ room.bed_capacity }}</td>
+                    <td>
+                        <span class="badge
+                            {% if room.status == 'Available' %}badge-success
+                            {% elif room.status == 'Occupied' %}badge-danger
+                            {% else %}badge-warning{% endif %}">
+                            {{ room.status }}
+                        </span>
+                    </td>
+                    <td>${{ room.daily_rate }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'room_edit' room.pk %}" class="btn btn-secondary">Edit</a>
+                            <a href="{% url 'room_delete' room.pk %}" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="empty-state">No rooms found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}

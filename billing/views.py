@@ -9,6 +9,7 @@ from .models import Billing
 from .forms import BillingForm
 from admissions.models import Admission
 from consultations.models import Prescription, PrescriptionItem
+from reports.utils import log_activity
 
 
 @login_required(login_url='/login/')
@@ -47,7 +48,8 @@ def billing_add(request):
 
     if request.method == 'POST':
         if form.is_valid():
-            form.save()
+            bill = form.save()
+            log_activity('billing', 'Bill generated', f'Bill #{bill.bill_id} - {bill.patient.patient_name}', request.user)
             messages.success(request, 'Bill added successfully.')
             return redirect('billing_list')
 

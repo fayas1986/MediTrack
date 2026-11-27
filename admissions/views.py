@@ -4,6 +4,7 @@ from django.contrib import messages
 from .models import Admission, AdmissionSupplyUsage
 from .forms import AdmissionCreateForm, AdmissionEditForm, AdmissionSupplyUsageForm
 from billing.models import Billing
+from reports.utils import log_activity
 
 
 @login_required(login_url='/login/')
@@ -33,6 +34,7 @@ def admission_add(request):
         )
 
         messages.success(request, 'Admission added successfully.')
+        log_activity('admission', 'Patient admitted', f'{admission.patient.patient_name} (Room {admission.room.room_number})', request.user)
         return redirect('admission_list')
 
     return render(request, 'admissions/form.html', {

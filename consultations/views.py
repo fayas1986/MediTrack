@@ -1,30 +1,56 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Q
 from .models import Consultation, MedicalRecord, Prescription, PrescriptionItem
 from .forms import ConsultationForm, MedicalRecordForm, PrescriptionForm, PrescriptionItemForm
 from inventory.models import InventoryMedicine
+from reports.utils import log_activity
 import json
 
 
 @login_required(login_url='/login/')
 def consultation_list(request):
+    query = request.GET.get('q', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
     consultations = Consultation.objects.select_related(
-        'patient', 'doctor', 'prescription'
-    ).all()
-    return render(request, 'consultations/consultation_list.html', {'consultations': consultations})
+        'patient', 'doctor', 'doctor__user', 'doctor__department', 'prescription'
+    ).all().order_by('-consultation_date', '-consultation_time')
+
+    if query:
+        consultations = consultations.filter(
+            Q(patient__patient_name__icontains=query)
+            | Q(doctor__user__first_name__icontains=query)
+            | Q(doctor__user__last_name__icontains=query)
+            | Q(remarks__icontains=query)
+        )
+    if status_filter:
+        consultations = consultations.filter(status=status_filter)
+
+    return render(request, 'consultations/consultation_list.html', {
+        'consultations': consultations,
+        'query': query,
+        'status_filter': status_filter,
+    })
 
 
 @login_required(login_url='/login/')
 def consultation_add(request):
     form = ConsultationForm(request.POST or None)
     if form.is_valid():
-        form.save()
-        messages.success(request, 'Consultation added successfully.')
+        consultation = form.save()
+        log_activity(
+            'appointment',
+            'Appointment booked',
+            f'{consultation.patient.patient_name} on {consultation.consultation_date}',
+            request.user,
+        )
+        messages.success(request, 'Appointment booked successfully.')
         return redirect('consultation_list')
     return render(request, 'consultations/form.html', {
         'form': form,
-        'title': 'Add Consultation',
+        'title': 'Book Appointment',
         'back_url': 'consultation_list'
     })
 
@@ -35,11 +61,11 @@ def consultation_edit(request, pk):
     form = ConsultationForm(request.POST or None, instance=consultation)
     if form.is_valid():
         form.save()
-        messages.success(request, 'Consultation updated successfully.')
+        messages.success(request, 'Appointment updated successfully.')
         return redirect('consultation_list')
     return render(request, 'consultations/form.html', {
         'form': form,
-        'title': 'Edit Consultation',
+        'title': 'Edit Appointment',
         'back_url': 'consultation_list'
     })
 

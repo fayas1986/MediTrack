@@ -1,10 +1,14 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.models import User
 from django.contrib import messages
 from django.http import HttpResponseForbidden
+from django.utils import timezone
 from .models import DoctorProfile, NurseProfile, UserProfile, AdminProfile
-from .forms import DoctorForm, NurseForm
+from .forms import DoctorForm, NurseForm, RegisterForm
+from reports.models import HospitalSettings
+from reports.utils import log_activity
 from functools import wraps
 
 
@@ -32,9 +36,14 @@ def login_view(request):
 
     error = None
     if request.method == 'POST':
-        username = request.POST.get('username', '').strip()
+        identifier = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
-        user = authenticate(request, username=username, password=password)
+        user = authenticate(request, username=identifier, password=password)
+
+        if user is None and '@' in identifier:
+            matched = User.objects.filter(email__iexact=identifier).first()
+            if matched:
+                user = authenticate(request, username=matched.username, password=password)
 
         if user is not None:
             login(request, user)
@@ -42,15 +51,37 @@ def login_view(request):
             if UserProfile.objects.filter(user=user, role='Admin').exists():
                 admin_profile = AdminProfile.objects.filter(user=user).first()
                 if admin_profile:
-                    from django.utils import timezone
                     admin_profile.last_login = timezone.now()
                     admin_profile.save(update_fields=['last_login'])
 
             return redirect('index')
         else:
-            error = 'Invalid username or password.'
+            error = 'Invalid username/email or password.'
 
-    return render(request, 'login.html', {'error': error})
+    hospital_settings = HospitalSettings.get_solo()
+    return render(request, 'login.html', {
+        'error': error,
+        'hospital_settings': hospital_settings,
+    })
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('index')
+
+    form = RegisterForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        log_activity('staff', 'New account registered', f'{user.get_full_name() or user.username} ({user.email})', user)
+        login(request, user)
+        messages.success(request, 'Account created successfully! Welcome to Hospital Management.')
+        return redirect('index')
+
+    hospital_settings = HospitalSettings.get_solo()
+    return render(request, 'register.html', {
+        'form': form,
+        'hospital_settings': hospital_settings,
+    })
 
 
 def logout_view(request):
@@ -59,26 +90,50 @@ def logout_view(request):
 
 
 @login_required(login_url='/login/')
-def edit_profile(request):
+def settings_view(request):
     user = request.user
+    user_profile = getattr(user, 'user_profile', None)
+    hospital_settings = HospitalSettings.get_solo()
 
     if request.method == 'POST':
+        section = request.POST.get('section', 'profile')
+
+        if section == 'hospital':
+            hospital_settings.hospital_name = request.POST.get('hospital_name', '').strip() or 'Hospital Management'
+            hospital_settings.tagline = request.POST.get('tagline', '').strip() or 'Better Care. Healthier Tomorrow.'
+            hospital_settings.contact_email = request.POST.get('contact_email', '').strip()
+            hospital_settings.contact_phone = request.POST.get('contact_phone', '').strip()
+            hospital_settings.address = request.POST.get('address', '').strip()
+            hospital_settings.save()
+            messages.success(request, 'Hospital settings updated successfully.')
+            return redirect('settings')
+
         user.first_name = request.POST.get('first_name', '').strip()
         user.last_name = request.POST.get('last_name', '').strip()
         user.email = request.POST.get('email', '').strip()
-
-        new_password = request.POST.get('password', '').strip()
         user.save()
 
+        if user_profile is not None:
+            user_profile.phone_number = request.POST.get('phone_number', '').strip()
+            user_profile.save(update_fields=['phone_number'])
+
+        new_password = request.POST.get('password', '').strip()
         if new_password:
             user.set_password(new_password)
             user.save()
             update_session_auth_hash(request, user)
 
-        messages.success(request, 'Profile updated successfully.')
-        return redirect('edit_profile')
+        messages.success(request, 'Account profile updated successfully.')
+        return redirect('settings')
 
-    return render(request, 'edit_profile.html', {'user': user})
+    return render(request, 'settings.html', {
+        'user': user,
+        'user_profile': user_profile,
+        'hospital_settings': hospital_settings,
+    })
+
+
+edit_profile = settings_view
 
 
 @admin_required

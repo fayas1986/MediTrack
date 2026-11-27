@@ -1,23 +1,37 @@
 {% extends 'base.html' %}
-{% block title %}Consultations | MediTrack{% endblock %}
+{% block title %}Appointments | Hospital Management{% endblock %}
 
 {% block content %}
-<div class="page-header-row">
+<div class="page-header-row reveal-stagger" style="--i:0;">
     <div>
-        <div class="section-title">Consultations</div>
-        <div class="section-subtitle">Manage consultations, prescriptions, prescription items, and medical records.</div>
+        <h1 class="section-title">Appointments</h1>
+        <p class="section-subtitle">Schedule patient consultations, track visit status, and jump to prescriptions or medical records.</p>
     </div>
     <div class="actions">
-        <a href="{% url 'consultation_add' %}" class="btn btn-primary">Add Consultation</a>
-        <a href="{% url 'prescription_list' %}" class="btn btn-secondary">View Prescriptions</a>
-        <a href="{% url 'prescription_add' %}" class="btn btn-secondary">Add Prescription</a>
-        <a href="{% url 'prescription_item_list' %}" class="btn btn-secondary">View Prescription Items</a>
-        <a href="{% url 'prescription_item_add' %}" class="btn btn-secondary">Add Prescription Item</a>
-        <a href="{% url 'medical_record_list' %}" class="btn btn-secondary">View Medical Records</a>
+        <a href="{% url 'consultation_add' %}" class="btn btn-primary">+ Book Appointment</a>
+        <a href="{% url 'prescription_list' %}" class="btn btn-secondary">Prescriptions</a>
+        <a href="{% url 'medical_record_list' %}" class="btn btn-secondary">Medical Records</a>
     </div>
 </div>
 
-<div class="table-card">
+<form method="GET" class="search-bar-grid reveal-stagger" style="--i:1;">
+    <div class="search-input-wrap">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search patient, doctor, or remarks..." class="form-control" data-shortcut-search>
+        <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <select name="status" class="form-select" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+        <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if query or status_filter %}
+        <a href="{% url 'consultation_list' %}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-card reveal-stagger" style="--i:2;">
     <div class="table-wrap">
         <table>
             <thead>
@@ -25,7 +39,7 @@
                     <th>ID</th>
                     <th>Patient</th>
                     <th>Doctor</th>
-                    <th>Prescription</th>
+                    <th>Department</th>
                     <th>Date</th>
                     <th>Time</th>
                     <th>Status</th>
@@ -36,18 +50,12 @@
             <tbody>
                 {% for consultation in consultations %}
                     <tr>
-                        <td>#{{ consultation.consultation_id }}</td>
-                        <td>{{ consultation.patient.patient_name }}</td>
-                        <td>{{ consultation.doctor.user.get_full_name|default:consultation.doctor.user.username }}</td>
-                        <td>
-                            {% if consultation.prescription %}
-                                #{{ consultation.prescription.prescription_id }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                        <td>{{ consultation.consultation_date }}</td>
-                        <td>{{ consultation.consultation_time }}</td>
+                        <td><span class="code-pill">A{{ consultation.consultation_id|stringformat:"03d" }}</span></td>
+                        <td><strong>{{ consultation.patient.patient_name }}</strong></td>
+                        <td>Dr. {{ consultation.doctor.user.get_full_name|default:consultation.doctor.user.username }}</td>
+                        <td>{{ consultation.doctor.department.department_name|default:"—" }}</td>
+                        <td class="mono" style="font-size:0.85rem; color:#475569;">{{ consultation.consultation_date|date:"d-m-Y" }}</td>
+                        <td class="mono" style="font-size:0.85rem;">{{ consultation.consultation_time }}</td>
                         <td>
                             {% if consultation.status == 'Pending' %}
                                 <span class="badge badge-warning">{{ consultation.status }}</span>
@@ -69,8 +77,25 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="9">
-                            <div class="empty-state">No consultations found.</div>
+                        <td colspan="9" class="empty-state">
+                            <div class="empty-state-inner">
+                                <div class="empty-state-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                </div>
+                                <div class="empty-state-title">No appointments scheduled</div>
+                                <div class="empty-state-desc">Book a new patient consultation or clear the active status filter.</div>
+                                <div class="actions" style="margin-top:0.35rem;">
+                                    <a href="{% url 'consultation_add' %}" class="btn btn-primary">+ Book Appointment</a>
+                                    {% if query or status_filter %}
+                                        <a href="{% url 'consultation_list' %}" class="btn btn-secondary">Clear Filters</a>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 {% endfor %}

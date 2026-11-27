@@ -1,7 +1,72 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from .models import DoctorProfile, NurseProfile, UserProfile
+from django.utils.text import slugify
+from .models import AdminProfile, DoctorProfile, NurseProfile, UserProfile
+
+
+class RegisterForm(forms.Form):
+    full_name = forms.CharField(max_length=150)
+    email = forms.EmailField()
+    phone_number = forms.CharField(max_length=20)
+    password = forms.CharField(widget=forms.PasswordInput(), min_length=6)
+    confirm_password = forms.CharField(widget=forms.PasswordInput(), min_length=6)
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError('An account with this email address already exists.')
+        return email
+
+    def clean_phone_number(self):
+        phone = self.cleaned_data.get('phone_number', '').strip()
+        if len(phone) < 7:
+            raise ValidationError('Please enter a valid phone number.')
+        return phone
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get('password')
+        confirm_password = cleaned_data.get('confirm_password')
+        if password and confirm_password and password != confirm_password:
+            self.add_error('confirm_password', 'Passwords do not match.')
+        return cleaned_data
+
+    def _generate_unique_username(self, email, full_name):
+        base = slugify(email.split('@')[0]) or slugify(full_name) or 'user'
+        base = base[:120]
+        candidate = base
+        counter = 1
+        while User.objects.filter(username__iexact=candidate).exists():
+            candidate = f"{base}{counter}"
+            counter += 1
+        return candidate
+
+    def save(self):
+        full_name = self.cleaned_data['full_name'].strip()
+        email = self.cleaned_data['email']
+        phone_number = self.cleaned_data['phone_number']
+        password = self.cleaned_data['password']
+
+        parts = full_name.split(None, 1)
+        first_name = parts[0] if parts else full_name
+        last_name = parts[1] if len(parts) > 1 else ''
+        username = self._generate_unique_username(email, full_name)
+
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+        )
+        UserProfile.objects.create(
+            user=user,
+            role='Admin',
+            phone_number=phone_number,
+        )
+        AdminProfile.objects.create(user=user, access_level='Full Access')
+        return user
 
 
 class StyledModelForm(forms.ModelForm):

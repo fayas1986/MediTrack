@@ -1,25 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}{{ title }} | MediTrack{% endblock %}
+{% block title %}{{ title }} | Hospital Management{% endblock %}
 
 {% block content %}
-<style>
-    .form-card { background: white; border: 1px solid #e8e8e8; border-radius: 12px; padding: 2rem; max-width: 600px; }
-    .form-title { font-size: 1.3rem; font-weight: 700; color: #1a1a1a; margin-bottom: 1.5rem; letter-spacing: -0.3px; }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: #444; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.2px; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; background: #fafafa; transition: border-color 0.2s, box-shadow 0.2s; }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #0a8a8a; box-shadow: 0 0 0 3px rgba(10,138,138,0.1); background: white; }
-    .form-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
-    .btn { padding: 0.6rem 1.4rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; text-decoration: none; border: none; transition: background 0.2s; }
-    .btn-primary { background: #0a8a8a; color: white; }
-    .btn-primary:hover { background: #077070; }
-    .btn-secondary { background: #f0f0f0; color: #555; }
-    .btn-secondary:hover { background: #e0e0e0; }
-    .field-error { margin-top: 0.35rem; color: #c0392b; font-size: 0.82rem; font-weight: 600; }
-</style>
-
 <div class="form-card">
     <div class="form-title">{{ title }}</div>
+    <div class="form-subtitle">Complete the patient details below. Age is calculated automatically from date of birth.</div>
     <form method="POST">
         {% csrf_token %}
         {% for field in form %}
@@ -32,8 +17,8 @@
             {% endfor %}
         </div>
         {% endfor %}
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save</button>
+        <div class="actions" style="margin-top:1.5rem;">
+            <button type="submit" class="btn btn-primary">Save Patient</button>
             <a href="{% url back_url %}" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
@@ -45,20 +30,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const ageField = document.getElementById('id_age');
 
     function calculateAge(dateString) {
-        if (!dateString) {
-            return '';
-        }
-
+        if (!dateString) return '';
         const today = new Date();
         const birthDate = new Date(dateString);
-
         let age = today.getFullYear() - birthDate.getFullYear();
         const monthDiff = today.getMonth() - birthDate.getMonth();
-
         if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
             age--;
         }
-
         return age >= 0 ? age : '';
     }
 

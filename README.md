@@ -1,273 +1,139 @@
-# MediTrack — Hospital Management System
+# Hospital Management System (MediTrack)
 
-A web-based Hospital Management System built with **Django 4.2** and **MySQL/MariaDB**, developed as a group project. The system is organized into separate Django apps, with each app representing a major hospital workflow such as accounts, admissions, billing, consultations, departments, inventory, and patients.
-
----
-
-## Overview
-
-MediTrack is designed to help manage day-to-day hospital operations in one integrated platform. It includes modules for staff management, patient records, consultations, prescriptions, admissions, room handling, billing, and inventory tracking.
-
-The project follows a modular Django structure, making each feature easier to develop and maintain as an independent app. It uses Django templates for the frontend and MySQL as the primary database backend.
+A final-year student Hospital Management System built with **Django 5.2**, **SQLite** (with optional MySQL/MariaDB support), and **Docker**, adapted from `cyril333/HospitalManagement` and aligned to a modern navy-and-blue clinical dashboard UI.
 
 ---
 
-## Features
+## Key Features
 
-- User authentication and role-based access for admin, doctor, and nurse workflows.
-- Department and room management with room status and daily rate tracking.
-- Patient information management and record handling.
-- Consultation, prescription, and medical record management.
-- Admission management with room assignment and discharge handling.
-- Billing module with subtotal, discount, total amount, and payment status support.
-- Inventory tracking for medicines and supplies.
-
----
-
-## Project Structure
-
-```text
-HospitalManagement/
-├── accounts/
-│   ├── migrations/
-│   ├── templates/accounts/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── admissions/
-│   ├── migrations/
-│   ├── templates/admissions/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── billing/
-│   ├── migrations/
-│   ├── templates/billing/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── consultations/
-│   ├── migrations/
-│   ├── templates/consultations/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── departments/
-│   ├── migrations/
-│   ├── templates/departments/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── inventory/
-│   ├── migrations/
-│   ├── templates/inventory/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── patients/
-│   ├── migrations/
-│   ├── templates/patients/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── hospital_project/
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── templates/
-│   ├── base.html
-│   ├── index.html
-│   └── login.html
-├── static/
-├── manage.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-This structure reflects the app-based architecture used throughout the project and matches the module separation shown in the current codebase.
+- **Split-Panel Authentication (`Login` & `Register`)**
+  - Hospital-branded Login and Register screens with full name, email, phone number, and password validation.
+  - Supports signing in with either **username** or **email address**.
+- **Interactive Dashboard**
+  - Live database KPI cards for **Total Patients**, **Appointments**, **Available Beds**, and **Doctors**.
+  - **Patient Overview** monthly SVG bar chart (Jan–May) generated dynamically from patient registration records.
+  - **Recent Activities** feed automatically tracking registrations, appointments, admissions, billing, and generated reports.
+- **Patients & Appointments**
+  - Patient registration with automatic age calculation, patient codes (`P001`, `P002`, ...), gender, department assignment, registration date, and search/filter.
+  - Appointment scheduling (`Pending`, `Completed`, `Cancelled`), prescriptions, prescription items, and medical records.
+- **Reports & Print Preview**
+  - Generate filtered reports across **Patient**, **Appointment**, **Admission & Bed**, **Doctor Roster**, and **Billing Summary** datasets by date range.
+  - Built-in **Print** layout and **Export CSV** download.
+- **Settings & Hospital Modules**
+  - Account profile, password management, and customizable hospital branding.
+  - Full CRUD modules for **Doctors**, **Nurses**, **Departments**, **Beds & Rooms**, **Admissions**, **Billing**, and **Inventory** (Medicines & Supplies).
 
 ---
 
-## Requirements
-
-- Python 3.x
-- Django 4.2
-- MySQL or MariaDB 10.4+
-- `mysqlclient`
-
-The project settings currently target Django with a MySQL backend and include static file support through Django’s built-in `staticfiles` app.
+## Demo Login Credentials
+- **Username:** `admin`
+- **Password:** `admin123`
 
 ---
 
-## Setup and Installation
+## Option 1: Install & Run on Any System with Docker (Recommended)
 
-### 1. Clone the repository
+Works identically on **Windows, macOS (Intel & Apple Silicon), and Linux** with zero local Python setup. Database migrations, demo data seeding, and static assets are configured automatically on startup.
+
+### Quick Start with Docker Compose
 
 ```bash
-git clone https://github.com/cyril333/HospitalManagement
-cd HospitalManagement
+docker compose up --build -d
 ```
 
-### 2. Install dependencies
+Open **http://localhost:8000/** in your browser.
+
+To stop:
+```bash
+docker compose down
+```
+
+### Build & Run with Plain Docker CLI
 
 ```bash
+# Build portable image
+docker build -t meditrack-hospital:latest .
+
+# Run with persistent database volume
+docker run -d --name meditrack-hospital -p 8000:8000 -v meditrack_data:/app/data meditrack-hospital:latest
+```
+
+### Transfer Image to Another Machine (Offline / College Lab PC)
+
+```bash
+# 1. Export image to a portable archive on your machine
+docker save -o meditrack-hospital.tar meditrack-hospital:latest
+
+# 2. Copy meditrack-hospital.tar via USB/drive to any PC with Docker, then load & run:
+docker load -i meditrack-hospital.tar
+docker run -d --name meditrack-hospital -p 8000:8000 -v meditrack_data:/app/data meditrack-hospital:latest
+```
+
+### Multi-Architecture Build (Optional, for Publishing to Docker Hub)
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 -t <your-dockerhub-user>/meditrack-hospital:latest --push .
+```
+
+---
+
+## Option 2: Deploy Live to Vercel (Free Cloud URL)
+
+The project includes `vercel.json`, `hospital_project/wsgi.py` (`app = application`), WhiteNoise static serving, and PostgreSQL support via `DATABASE_URL`.
+
+1. Push this `MediTrack` repository to your GitHub account.
+2. Go to [vercel.com](https://vercel.com), click **Add New → Project**, and import your GitHub repo.
+3. *(Recommended for permanent data)* Create a free PostgreSQL database on [Neon](https://neon.tech) or [Supabase](https://supabase.com), then add these Environment Variables in **Vercel → Project Settings → Environment Variables**:
+   - `DATABASE_URL` = your PostgreSQL connection string (e.g., `postgresql://user:pass@host/dbname?sslmode=require`)
+   - `DJANGO_SECRET_KEY` = any random secret string
+   - `SEED_DEMO_DATA` = `true`
+   - `AUTO_MIGRATE` = `true`
+4. Click **Deploy**. Migrations and demo data (`admin` / `admin123`) initialize automatically on first boot!
+   *(Note: If you deploy without `DATABASE_URL`, the app still runs as a demo using ephemeral `/tmp/db.sqlite3`, which resets between serverless restarts.)*
+
+---
+
+## Option 3: Run Locally Without Docker (Windows PowerShell)
+
+```powershell
+# 1. Activate virtual environment
+.\.venv\Scripts\Activate.ps1
+
+# 2. Install dependencies
 pip install -r requirements.txt
-```
 
-If `requirements.txt` is unavailable or incomplete, install the main dependencies manually:
-
-```bash
-pip install Django==4.2 mysqlclient
-```
-
-### 3. Configure the database
-
-Open `hospital_project/settings.py` and update the `DATABASES` configuration:
-
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'your_database_name',
-        'USER': 'your_mysql_username',
-        'PASSWORD': 'your_mysql_password',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
-```
-
-Create the database in MySQL before running migrations.
-
-### 4. Apply migrations
-
-```bash
-python manage.py makemigrations departments
-python manage.py makemigrations accounts
-python manage.py makemigrations patients
-python manage.py makemigrations inventory
-python manage.py makemigrations consultations
-python manage.py makemigrations admissions
-python manage.py makemigrations billing
+# 3. Apply database migrations
 python manage.py migrate
+
+# 4. Seed demo dataset (120 patients, 45 appointments, 35 available beds, 12 doctors)
+python manage.py seed_demo_data
+
+# 5. Run development server
+python manage.py runserver
 ```
 
-### 5. Create a superuser
-
-```bash
-python manage.py createsuperuser
-```
-
-### 6. Run the development server
-
-```bash
-python manage.py runserver 8080
-```
-
-Application URL: [http://127.0.0.1:8080](http://127.0.0.1:8080)  
-Admin panel: [http://127.0.0.1:8080/admin](http://127.0.0.1:8080/admin)
+Open **http://127.0.0.1:8000/** in your browser.
 
 ---
 
-## Application Modules
+## Optional MySQL Configuration
 
-| App | Description |
-|---|---|
-| `accounts` | Handles authentication, doctor profiles, nurse profiles, and role-related user management. |
-| `admissions` | Manages patient admissions, room assignments, discharge flow, and admission supply usage. |
-| `billing` | Tracks bills, charge computation, discounts, totals, and payment status. |
-| `consultations` | Manages consultations, prescriptions, prescription items, and medical records. |
-| `departments` | Manages hospital departments and room records. |
-| `inventory` | Tracks medicines and supplies for hospital inventory workflows. |
-| `patients` | Stores patient information and patient-related records. |
+SQLite (`db.sqlite3`) is enabled by default. To switch to MySQL/MariaDB, see `.env.example` or set:
 
----
-
-## Main Routes
-
-| Module | URL |
-|---|---|
-| Home | `/` |
-| Login | `/login/` |
-| Admin Panel | `/admin/` |
-| Doctors | `/accounts/doctors/` |
-| Nurses | `/accounts/nurses/` |
-| Departments | `/departments/` |
-| Rooms | `/departments/rooms/` |
-| Patients | `/patients/` |
-| Admissions | `/admissions/` |
-| Consultations | `/consultations/` |
-| Prescriptions | `/consultations/prescriptions/` |
-| Medical Records | `/consultations/records/` |
-| Billing | `/billing/` |
-| Inventory | `/inventory/` |
-| Medicines | `/inventory/medicines/` |
-| Supplies | `/inventory/supplies/` |
-
----
-
-## Migration Reset Guide
-
-If migration conflicts occur during development, use the following recovery process carefully:
-
-1. Delete generated migration files in each app’s `migrations/` folder except `__init__.py`.
-2. Drop and recreate the development database.
-3. Re-run `makemigrations` for each app in dependency order.
-4. Run `python manage.py migrate` again.
-
-Example Windows commands:
-
-```bash
-del /s /q accounts\migrations\0*.py
-del /s /q admissions\migrations\0*.py
-del /s /q billing\migrations\0*.py
-del /s /q consultations\migrations\0*.py
-del /s /q departments\migrations\0*.py
-del /s /q inventory\migrations\0*.py
-del /s /q patients\migrations\0*.py
+```powershell
+$env:USE_MYSQL = "true"
+$env:DB_NAME = "hospitalmanagement_db"
+$env:DB_USER = "root"
+$env:DB_PASSWORD = "your_password"
+$env:DB_HOST = "localhost"
+$env:DB_PORT = "3306"
 ```
 
 ---
 
-## Group Members
+## Running Tests
 
-**Group 5**
-
-- Abesia, Ian — Accounts, Departments
-- Antolijao, Ave Cyril G. — Consultations, Admissions
-- Jabines, Snyd T. — Patients
-- Lanticse, Vince Clark B. — Inventory
-- Lariosa, Allen N. — Billing
-
-The project presentation identifies this system as a Group 5 hospital inventory and management system proposal with shared business rules and module responsibilities.
-
----
-
-## Notes
-
-- The project uses Django 4.2 for compatibility with the current backend setup.
-- Ensure the MySQL service is running before starting the application.
-- The project uses Django’s built-in `User` model rather than a custom `AUTH_USER_MODEL` configuration, based on the shared codebase structure.
-- Static assets should be stored in a `static/` directory and served through Django static file settings rather than from the `templates/` folder.
+```powershell
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test
+```

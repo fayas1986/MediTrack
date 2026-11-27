@@ -1,127 +1,105 @@
-{% extends 'base.html' %}
-{% block title %}Sign In | MediTrack{% endblock %}
-
-{% block content %}
-<style>
-    .login-wrapper {
-        min-height: calc(100vh - 180px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .login-card {
-        width: 100%;
-        max-width: 430px;
-        background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 2rem;
-        box-shadow: var(--shadow);
-    }
-
-    .login-header {
-        text-align: center;
-        margin-bottom: 1.75rem;
-    }
-
-    .login-logo {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.75rem;
-        justify-content: center;
-        font-size: 1.6rem;
-        font-weight: 800;
-        color: var(--primary);
-        margin-bottom: 0.5rem;
-        letter-spacing: -0.03em;
-    }
-
-    .login-logo svg {
-        width: 32px;
-        height: 32px;
-    }
-
-    .login-header p {
-        color: var(--muted);
-        font-size: 0.95rem;
-    }
-
-    .password-wrap {
-        position: relative;
-    }
-
-    .password-wrap input {
-        padding-right: 3rem;
-    }
-
-    .toggle-password {
-        position: absolute;
-        top: 50%;
-        right: 0.8rem;
-        transform: translateY(-50%);
-        background: transparent;
-        border: none;
-        color: var(--muted);
-        cursor: pointer;
-        font-weight: 700;
-        font-size: 0.82rem;
-    }
-</style>
-
-<div class="login-wrapper">
-    <div class="login-card">
-        <div class="login-header">
-            <div class="login-logo">
-                <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="28" height="28" rx="7" fill="#0a8a8a"/>
-                    <path d="M7 9h4v6a3.5 3.5 0 0 0 7 0v-1a1.5 1.5 0 0 1 3 0v2.5A5.5 5.5 0 0 1 15.5 22" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <path d="M9 6.5v2.5M11 6.5v2.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-                MediTrack
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Hospital Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+<div class="auth-shell">
+    <div class="auth-banner">
+        <div class="auth-banner-top">
+            <svg viewBox="0 0 56 50" fill="none" xmlns="http://www.w3.org/2000/svg" width="54" height="48" aria-hidden="true">
+                <path d="M28 46.5C28 46.5 4 32 4 16.5C4 9.5 9.6 4 16.6 4C21.1 4 25.1 6.3 28 9.8C30.9 6.3 34.9 4 39.4 4C46.4 4 52 9.5 52 16.5C52 32 28 46.5 28 46.5Z" fill="#0A244D"/>
+                <path d="M9 24H18L22 14.5L27 33.5L31.5 20L35 24H47" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+                <div class="auth-banner-title">{{ hospital_settings.hospital_name|default:"Hospital Management" }}</div>
+                <div class="auth-banner-tagline">{{ hospital_settings.tagline|default:"Better Care. Healthier Tomorrow." }}</div>
             </div>
-            <p>Sign in to your account to continue</p>
+        </div>
+
+        <div class="auth-hospital-photo">
+            <img src="{% static 'images/hospital.jpg' %}" alt="Hospital Building Exterior">
+        </div>
+
+        <div class="auth-wave" aria-hidden="true">
+            <svg viewBox="0 0 500 116" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,44 C135,96 290,94 500,8 L500,116 L0,116 Z" fill="#0A244D"/>
+                <path d="M0,62 C155,104 335,88 500,26 L500,116 L0,116 Z" fill="#081D3F" opacity="0.72"/>
+                <path class="ecg-pulse-path" d="M18,86 H76 L88,62 L100,101 L111,76 L120,86 H172" stroke="#64A8F0" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M196,95 C196,95 182,86 182,76 C182,71 186,67 191,67 C194,67 196,69 196,71 C196,69 198,67 201,67 C206,67 210,71 210,76 C210,86 196,95 196,95 Z" stroke="#90C2F9" stroke-width="1.8" fill="none"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="auth-form-panel">
+        <div class="auth-form-header">
+            <h1>Login</h1>
+            <p>Access your account</p>
         </div>
 
         {% if error %}
-            <div class="error-msg">{{ error }}</div>
+            <div class="error-msg" role="alert">{{ error }}</div>
         {% endif %}
 
-        <form method="POST">
-            {% csrf_token %}
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <div class="password-wrap">
-                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                        <button type="button" class="toggle-password" onclick="togglePassword()">Show</button>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        {% if messages %}
+            <div class="toast-stack" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-success">{{ message }}</div>
+                {% endfor %}
             </div>
+        {% endif %}
+
+        <form method="POST" data-loading-submit>
+            {% csrf_token %}
+            <div class="input-icon-group">
+                <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                    </svg>
+                </span>
+                <input type="text" id="username" name="username" placeholder="Username" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="input-icon-group">
+                <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 11c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                    </svg>
+                </span>
+                <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+                <button type="button" class="toggle-password" onclick="togglePassword('password', this)">Show</button>
+            </div>
+
+            <button type="submit" class="auth-submit-btn" data-loading-text="Signing in...">Login</button>
         </form>
+
+        <div class="auth-divider">or</div>
+
+        <div class="auth-switch">
+            Don't have an account? <a href="{% url 'register' %}">Register</a>
+        </div>
     </div>
 </div>
-{% endblock %}
 
-{% block extra_js %}
+<script src="{% static 'js/ui-motion.js' %}" defer></script>
 <script>
-    function togglePassword() {
-        const password = document.getElementById('password');
-        const btn = document.querySelector('.toggle-password');
-        if (password.type === 'password') {
-            password.type = 'text';
-            btn.textContent = 'Hide';
-        } else {
-            password.type = 'password';
-            btn.textContent = 'Show';
-        }
+function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+    } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
     }
+}
 </script>
-{% endblock %}
+</body>
+</html>
