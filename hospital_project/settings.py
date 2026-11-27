@@ -74,13 +74,13 @@ WSGI_APPLICATION = 'hospital_project.wsgi.application'
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 
 if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True,
-        )
-    }
+    _db_cfg = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0 if IS_VERCEL else 600,
+        ssl_require=True,
+    )
+    _db_cfg['DISABLE_SERVER_SIDE_CURSORS'] = True
+    DATABASES = {'default': _db_cfg}
 elif os.environ.get('USE_MYSQL', '').lower() == 'true':
     DATABASES = {
         'default': {

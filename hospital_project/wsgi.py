@@ -14,8 +14,9 @@ application = get_wsgi_application()
 
 # On Vercel serverless cold starts, ensure database schema and demo data exist
 if os.environ.get('VERCEL', '').lower() in ('1', 'true', 'yes'):
-    _needs_ephemeral_init = not os.environ.get('DATABASE_URL', '').strip() and not Path('/tmp/db.sqlite3').exists()
-    _auto_migrate = os.environ.get('AUTO_MIGRATE', 'true').lower() in ('1', 'true', 'yes')
+    _has_external_db = bool(os.environ.get('DATABASE_URL', '').strip())
+    _needs_ephemeral_init = (not _has_external_db) and not Path('/tmp/db.sqlite3').exists()
+    _auto_migrate = os.environ.get('AUTO_MIGRATE', 'false' if _has_external_db else 'true').lower() in ('1', 'true', 'yes')
     if _needs_ephemeral_init or _auto_migrate:
         try:
             from django.core.management import call_command
