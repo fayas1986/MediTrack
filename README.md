@@ -1,6 +1,6 @@
 # Hospital Management System (MediTrack)
 
-A final-year student Hospital Management System built with **Django 5.2**, **SQLite** (with optional MySQL/MariaDB support), and **Docker**, adapted from `cyril333/HospitalManagement` and aligned to a modern navy-and-blue clinical dashboard UI.
+A final-year student Hospital Management System built with **Django 5.2**, **SQLite** (with optional MySQL/MariaDB support), and **Docker**, aligned to a modern navy-and-blue clinical dashboard UI.
 
 ---
 
