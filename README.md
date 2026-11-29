@@ -11,6 +11,9 @@
   <img src="https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLite%20%7C%20MySQL-188250?style=for-the-badge&logo=postgresql&logoColor=white" alt="Database Support" />
   <img src="https://img.shields.io/badge/Docker-Ready-0B2C5C?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Ready" />
   <img src="https://img.shields.io/badge/Tests-10%2F10%20Passing-188250?style=for-the-badge" alt="Tests Passing" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved%20(NC--ND)-C62828?style=for-the-badge" alt="All Rights Reserved License" />
+  </a>
 </p>
 
 <p align="center">
@@ -24,7 +27,9 @@
   <a href="#system-architecture">Architecture</a> &nbsp;&bull;&nbsp;
   <a href="#deployment--quick-start">Quick Start</a> &nbsp;&bull;&nbsp;
   <a href="#testing--verification">Testing</a> &nbsp;&bull;&nbsp;
-  <a href="LAB_SETUP_GUIDE.md">Lab Setup Guide</a>
+  <a href="#license--usage-terms">License</a> &nbsp;&bull;&nbsp;
+  <a href="LAB_SETUP_GUIDE.md">Lab Setup Guide</a> &nbsp;&bull;&nbsp;
+  <a href="#license--usage-terms">License</a>
 </p>
 
 ---
@@ -271,6 +276,37 @@ Run Django's system check and automated test suite (covering authentication, reg
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test -v 2
 ```
+
+---
+
+## License & Usage Terms
+
+> [!IMPORTANT]
+> **All Rights Reserved — Non-Commercial & No Modifications Allowed**
+>
+> Copyright &copy; 2026 **Fayaz Ahamed (`@fayas1986`)**.
+> - **No Commercial Use:** Using, hosting, selling, or deploying this software for any commercial purpose is strictly prohibited.
+> - **No Unauthorized Changes:** Modifying, adapting, creating derivative works, or redistributing this codebase without the author's prior express written consent is strictly prohibited.
+>
+> See the full **[LICENSE](LICENSE)** file for complete terms.
+
+---
+
+## License & Usage Terms
+
+> [!CAUTION]
+> **Copyright &copy; 2026 Fayaz Ahamed. All Rights Reserved.**
+>
+> This repository is **not open-source**. **Commercial use is strictly prohibited**, and **no modifications, derivative works, or redistributions are permitted without the author's prior written consent.**
+
+| Action | Status |
+| :--- | :--- |
+| Personal viewing & non-commercial evaluation | Permitted |
+| Commercial use or paid hosting | **Prohibited** |
+| Modifying, adapting, or creating derivative works without written consent | **Prohibited** |
+| Redistributing or republishing without written consent | **Prohibited** |
+
+See the full terms in **[LICENSE](LICENSE)**.
 
 ---
 
