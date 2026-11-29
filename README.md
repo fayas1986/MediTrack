@@ -281,7 +281,7 @@ Run Django's system check and automated test suite (covering authentication, reg
 ## License & Usage Terms
 
 > [!CAUTION]
-> **Copyright &copy; 2026 Fayaz Ahamed (`@fayas1986`). All Rights Reserved.**
+> **Copyright &copy; 2026 Fayaz Ahamed. All Rights Reserved.**
 >
 > This repository is **not open-source**. **Commercial use is strictly prohibited**, and **no modifications, derivative works, or redistributions are permitted without the author's prior express written consent.**
 
