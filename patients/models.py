@@ -45,6 +45,6 @@ class Patient(models.Model):
         return age
 
     def save(self, *args, **kwargs):
-        if self.dateofbirth:
+        if self.dateofbirth and (self.age is None or self.age <= 0):
             self.age = self.calculate_age()
         super().save(*args, **kwargs)

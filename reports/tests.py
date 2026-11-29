@@ -166,6 +166,23 @@ class HospitalManagementTests(TestCase):
         self.assertContains(list_resp, 'Rahul Sharma')
         self.assertContains(list_resp, rahul.patient_code)
 
+        # Adding a patient by entering Age directly (without Date of Birth)
+        age_only_resp = self.client.post(reverse('patient_add'), {
+            'patient_name': 'Direct Age Patient',
+            'dateofbirth': '',
+            'age': 42,
+            'gender': 'Female',
+            'department': self.dept_gm.department_id,
+            'phone': '9812345679',
+            'email': 'direct@example.com',
+            'registration_date': '2025-02-15',
+            'status': 'Active',
+        })
+        self.assertRedirects(age_only_resp, reverse('patient_list'))
+        direct_patient = Patient.objects.get(patient_name='Direct Age Patient')
+        self.assertEqual(direct_patient.age, 42)
+        self.assertIsNotNone(direct_patient.dateofbirth)
+
     def test_appointment_add_and_filter(self):
         self.client.force_login(self.admin_user)
         resp = self.client.post(reverse('consultation_add'), {
