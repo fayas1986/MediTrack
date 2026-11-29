@@ -1,0 +1,113 @@
+<svg width="1200" height="300" viewBox="0 0 1200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071A38"/>
+      <stop offset="52%" stop-color="#0A244D"/>
+      <stop offset="100%" stop-color="#134B9E"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 90) rotate(25) scale(360 220)">
+      <stop offset="0%" stop-color="#1D75E8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#1D75E8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(990 220) rotate(-18) scale(340 200)">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ecgGrad" x1="60" y1="245" x2="640" y2="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.15"/>
+      <stop offset="45%" stop-color="#93C5FD" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.2"/>
+    </linearGradient>
+    <clipPath id="roundClip">
+      <rect width="1200" height="300" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundClip)">
+    <!-- Base Navy Clinical Gradient -->
+    <rect width="1200" height="300" fill="url(#bgGrad)"/>
+    <rect width="1200" height="300" fill="url(#glowLeft)"/>
+    <rect width="1200" height="300" fill="url(#glowRight)"/>
+
+    <!-- Subtle Blueprint Grid -->
+    <g stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1">
+      <line x1="0" y1="60" x2="1200" y2="60"/>
+      <line x1="0" y1="120" x2="1200" y2="120"/>
+      <line x1="0" y1="180" x2="1200" y2="180"/>
+      <line x1="0" y1="240" x2="1200" y2="240"/>
+      <line x1="200" y1="0" x2="200" y2="300"/>
+      <line x1="400" y1="0" x2="400" y2="300"/>
+      <line x1="600" y1="0" x2="600" y2="300"/>
+      <line x1="800" y1="0" x2="800" y2="300"/>
+      <line x1="1000" y1="0" x2="1000" y2="300"/>
+    </g>
+
+    <!-- Bottom ECG Pulse Line -->
+    <path d="M58 248 H215 L234 218 L252 272 L270 232 L286 248 H455 L470 228 L484 264 L498 238 L510 248 H640" stroke="url(#ecgGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Brand Heart + ECG Emblem -->
+    <g transform="translate(64 68)">
+      <rect width="84" height="84" rx="22" fill="#FFFFFF" fill-opacity="0.1" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+      <path d="M42 66C42 66 16 50.8 16 34.4C16 26.8 22 21 29.5 21C34.3 21 38.6 23.4 42 27.2C45.4 23.4 49.7 21 54.5 21C62 21 68 26.8 68 34.4C68 50.8 42 66 42 66Z" fill="#1976D2" stroke="#FFFFFF" stroke-width="2.6"/>
+      <path d="M22 41H31.5L35.5 32.5L41 50.5L46 37.5L49.5 41H61" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Title & Tagline -->
+    <text x="172" y="106" fill="#FFFFFF" font-family="'Segoe UI', 'Outfit', system-ui, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.02em">MediTrack</text>
+    <text x="174" y="138" fill="#BFDBFE" font-family="'Segoe UI', 'DM Sans', system-ui, sans-serif" font-size="19" font-weight="600">Hospital Management System</text>
+    <text x="174" y="168" fill="#93C5FD" font-family="'Segoe UI', 'DM Sans', system-ui, sans-serif" font-size="14.5" font-weight="500" opacity="0.9">Better Care. Healthier Tomorrow. &#183; Clinical Operations &amp; Analytics Platform</text>
+
+    <!-- Live Status Pill -->
+    <g transform="translate(174 188)">
+      <rect width="232" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.1" stroke="#FFFFFF" stroke-opacity="0.18"/>
+      <circle cx="18" cy="15" r="5" fill="#34D399"/>
+      <text x="32" y="19.5" fill="#E2E8F0" font-family="'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600">Django 5.2 &#183; Docker &#183; Vercel Live</text>
+    </g>
+
+    <!-- Right-Side Stylized Dashboard Preview Card -->
+    <g transform="translate(720 34)">
+      <rect width="424" height="232" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.2"/>
+      <!-- Mini KPI Row -->
+      <rect x="18" y="18" width="90" height="62" rx="10" fill="#E8F1FD"/>
+      <text x="28" y="39" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="600">Patients</text>
+      <text x="28" y="66" fill="#0F1E36" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="800">120</text>
+
+      <rect x="118" y="18" width="90" height="62" rx="10" fill="#E6F7EE"/>
+      <text x="128" y="39" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="600">Appointments</text>
+      <text x="128" y="66" fill="#0F1E36" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="800">45</text>
+
+      <rect x="218" y="18" width="90" height="62" rx="10" fill="#EFEAFB"/>
+      <text x="228" y="39" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="600">Avail. Beds</text>
+      <text x="228" y="66" fill="#0F1E36" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="800">35</text>
+
+      <rect x="318" y="18" width="88" height="62" rx="10" fill="#FDECEF"/>
+      <text x="328" y="39" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="10" font-weight="600">Doctors</text>
+      <text x="328" y="66" fill="#0F1E36" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="800">12</text>
+
+      <!-- Mini Chart Panel -->
+      <rect x="18" y="94" width="232" height="120" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+      <text x="32" y="116" fill="#0F1E36" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="700">Patient Overview</text>
+      <line x1="32" y1="194" x2="234" y2="194" stroke="#E2E8F0" stroke-width="1"/>
+      <rect x="44" y="160" width="24" height="34" rx="4" fill="#1976D2"/>
+      <rect x="82" y="150" width="24" height="44" rx="4" fill="#1976D2"/>
+      <rect x="120" y="140" width="24" height="54" rx="4" fill="#1976D2"/>
+      <rect x="158" y="131" width="24" height="63" rx="4" fill="#1976D2"/>
+      <rect x="196" y="122" width="24" height="72" rx="4" fill="#1565D8"/>
+
+      <!-- Mini Activity Feed Panel -->
+      <rect x="262" y="94" width="144" height="120" rx="12" fill="#FFFFFF" fill-opacity="0.95"/>
+      <text x="274" y="116" fill="#0F1E36" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="700">Recent Activity</text>
+      <rect x="274" y="126" width="120" height="22" rx="6" fill="#F1F6FD"/>
+      <circle cx="285" cy="137" r="4" fill="#1976D2"/>
+      <text x="295" y="140.5" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="9.5" font-weight="600">Patient added</text>
+
+      <rect x="274" y="154" width="120" height="22" rx="6" fill="#EEF9F2"/>
+      <circle cx="285" cy="165" r="4" fill="#19945B"/>
+      <text x="295" y="168.5" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="9.5" font-weight="600">Visit booked</text>
+
+      <rect x="274" y="182" width="120" height="22" rx="6" fill="#F3EFFC"/>
+      <circle cx="285" cy="193" r="4" fill="#7145E5"/>
+      <text x="295" y="196.5" fill="#334155" font-family="'Segoe UI', sans-serif" font-size="9.5" font-weight="600">Report ready</text>
+    </g>
+  </g>
+</svg>
