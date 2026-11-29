@@ -28,8 +28,7 @@
   <a href="#deployment--quick-start">Quick Start</a> &nbsp;&bull;&nbsp;
   <a href="#testing--verification">Testing</a> &nbsp;&bull;&nbsp;
   <a href="#license--usage-terms">License</a> &nbsp;&bull;&nbsp;
-  <a href="LAB_SETUP_GUIDE.md">Lab Setup Guide</a> &nbsp;&bull;&nbsp;
-  <a href="#license--usage-terms">License</a>
+  <a href="LAB_SETUP_GUIDE.md">Lab Setup Guide</a>
 </p>
 
 ---
@@ -281,28 +280,15 @@ Run Django's system check and automated test suite (covering authentication, reg
 
 ## License & Usage Terms
 
-> [!IMPORTANT]
-> **All Rights Reserved — Non-Commercial & No Modifications Allowed**
->
-> Copyright &copy; 2026 **Fayaz Ahamed (`@fayas1986`)**.
-> - **No Commercial Use:** Using, hosting, selling, or deploying this software for any commercial purpose is strictly prohibited.
-> - **No Unauthorized Changes:** Modifying, adapting, creating derivative works, or redistributing this codebase without the author's prior express written consent is strictly prohibited.
->
-> See the full **[LICENSE](LICENSE)** file for complete terms.
-
----
-
-## License & Usage Terms
-
 > [!CAUTION]
-> **Copyright &copy; 2026 Fayaz Ahamed. All Rights Reserved.**
+> **Copyright &copy; 2026 Fayaz Ahamed (`@fayas1986`). All Rights Reserved.**
 >
-> This repository is **not open-source**. **Commercial use is strictly prohibited**, and **no modifications, derivative works, or redistributions are permitted without the author's prior written consent.**
+> This repository is **not open-source**. **Commercial use is strictly prohibited**, and **no modifications, derivative works, or redistributions are permitted without the author's prior express written consent.**
 
 | Action | Status |
 | :--- | :--- |
 | Personal viewing & non-commercial evaluation | Permitted |
-| Commercial use or paid hosting | **Prohibited** |
+| Commercial use, selling, or paid hosting | **Prohibited** |
 | Modifying, adapting, or creating derivative works without written consent | **Prohibited** |
 | Redistributing or republishing without written consent | **Prohibited** |
 
