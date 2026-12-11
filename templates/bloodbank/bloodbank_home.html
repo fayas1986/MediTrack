@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}Blood Bank | MediTrack{% endblock %}
+
+{% block content %}
+<div class="page-header-row reveal-stagger" style="--i:0;">
+    <div>
+        <h1 class="section-title">Blood Bank Management</h1>
+        <p class="section-subtitle">Manage blood bag inventory by group, donor eligibility, and atomic FIFO request fulfillment.</p>
+    </div>
+    <div class="actions">
+        <a href="{% url 'bloodbank_request_create' %}" class="btn btn-primary">+ New Blood Request</a>
+        <a href="{% url 'bloodbank_unit_create' %}" class="btn btn-secondary">+ Add Blood Bag</a>
+        <a href="{% url 'bloodbank_donor_list' %}" class="btn btn-secondary">Donors</a>
+        <a href="{% url 'bloodbank_unit_list' %}" class="btn btn-secondary">All Units</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a href="{% url 'bloodbank_unit_list' %}?status=Available" class="kpi-card kpi-patients reveal-stagger" style="--i:1;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Available Bags</div>
+        <div class="kpi-value" data-countup="{{ total_available_units }}">{{ total_available_units }}</div>
+    </a>
+
+    <a href="{% url 'bloodbank_donor_list' %}" class="kpi-card kpi-doctors reveal-stagger" style="--i:2;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Eligible Donors</div>
+        <div class="kpi-value" data-countup="{{ total_donors }}">{{ total_donors }}</div>
+    </a>
+
+    <a href="#requests-table" class="kpi-card kpi-appointments reveal-stagger" style="--i:3;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Pending Requests</div>
+        <div class="kpi-value" data-countup="{{ pending_requests_count }}">{{ pending_requests_count }}</div>
+    </a>
+
+    <a href="{% url 'bloodbank_unit_list' %}" class="kpi-card kpi-beds reveal-stagger" style="--i:4;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Expiring (&le; 7d)</div>
+        <div class="kpi-value" data-countup="{{ expiring_soon_units }}">{{ expiring_soon_units }}</div>
+    </a>
+</div>
+
+<div class="panel-card reveal-stagger" style="--i:5; margin-bottom:1.5rem;">
+    <div class="panel-heading">
+        <span>Blood Group Inventory Matrix</span>
+        <span class="panel-chip">Non-Expired Available Units</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:0.75rem; margin-top:0.85rem;">
+        {% for item in group_summary %}
+        <a href="{% url 'bloodbank_home' %}?group={{ item.group|urlencode }}"
+           style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0.9rem; border-radius:12px; border:1px solid {% if group_filter == item.group %}#1565D8{% else %}#E2E8F0{% endif %}; background:{% if group_filter == item.group %}#EFF6FF{% else %}#F8FAFC{% endif %}; text-decoration:none;">
+            <span style="font-size:1.1rem; font-weight:800; color:#0A244D;">{{ item.group }}</span>
+            <span class="tabular-nums" style="font-size:1.35rem; font-weight:700; color:{% if item.count == 0 %}#DC2626{% else %}#1565D8{% endif %};">{{ item.count }}</span>
+            <span style="font-size:0.75rem; color:#64748B;">units</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<form method="GET" class="search-bar-grid reveal-stagger" style="--i:6;">
+    <div class="search-input-wrap">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search bag code, donor, or patient..." class="form-control" data-shortcut-search>
+        <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <select name="group" class="form-select" aria-label="Filter by blood group">
+        <option value="">All Blood Groups</option>
+        {% for g in blood_groups %}
+            <option value="{{ g }}" {% if group_filter == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or group_filter %}
+        <a href="{% url 'bloodbank_home' %}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+<div id="requests-table" class="table-card reveal-stagger" style="--i:7; margin-bottom:1.5rem;">
+    <div style="padding:1rem 1.25rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:1.05rem; font-weight:700;">Blood Requests &amp; Fulfillment</h2>
+        <a href="{% url 'bloodbank_request_create' %}" class="btn btn-primary">+ Request Blood</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Patient</th>
+                    <th>Group</th>
+                    <th>Component</th>
+                    <th>Units</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td><span class="code-pill">{{ req.request_code }}</span></td>
+                    <td><strong>{{ req.patient.patient_name }}</strong></td>
+                    <td><strong>{{ req.blood_group }}</strong></td>
+                    <td>{{ req.component_type }}</td>
+                    <td class="tabular-nums">{{ req.units_requested }}</td>
+                    <td>
+                        <span class="badge {% if req.urgency == 'Emergency' %}badge-danger{% elif req.urgency == 'Urgent' %}badge-warning{% else %}badge-neutral{% endif %}">
+                            {{ req.urgency }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if req.status == 'Issued' %}badge-success{% elif req.status == 'Pending' %}badge-warning{% else %}badge-neutral{% endif %}">
+                            {{ req.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if req.status == 'Pending' %}
+                        <div class="actions">
+                            <form method="POST" action="{% url 'bloodbank_request_issue' req.request_id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">Issue FIFO</button>
+                            </form>
+                            <form method="POST" action="{% url 'bloodbank_request_cancel' req.request_id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Cancel</button>
+                            </form>
+                        </div>
+                        {% else %}
+                            <span style="color:#64748B; font-size:0.85rem;">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">No blood requests logged yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="table-card reveal-stagger" style="--i:8;">
+    <div style="padding:1rem 1.25rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:1.05rem; font-weight:700;">Blood Bags Snapshot (FIFO Order)</h2>
+        <a href="{% url 'bloodbank_unit_list' %}" class="btn btn-secondary">Manage All Bags</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bag Code</th>
+                    <th>Group</th>
+                    <th>Component</th>
+                    <th>Volume</th>
+                    <th>Donor</th>
+                    <th>Expiry</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in units %}
+                <tr>
+                    <td><span class="code-pill">{{ u.bag_code }}</span></td>
+                    <td><strong>{{ u.blood_group }}</strong></td>
+                    <td>{{ u.component_type }}</td>
+                    <td class="tabular-nums">{{ u.volume_ml }} ml</td>
+                    <td>{{ u.donor.donor_name|default:"External" }}</td>
+                    <td class="mono" style="font-size:0.85rem; color:#475569;">{{ u.expiry_date|date:"d-m-Y" }}</td>
+                    <td>
+                        {% if u.status == 'Issued' %}
+                            <span class="badge badge-neutral">Issued</span>
+                        {% elif u.expiry_date < today or u.status == 'Expired' %}
+                            <span class="badge badge-danger">Expired</span>
+                        {% elif u.expiry_date <= soon_cutoff %}
+                            <span class="badge badge-warning">Expiring Soon</span>
+                        {% else %}
+                            <span class="badge badge-success">{{ u.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">No blood bag units stored yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -92,7 +92,7 @@
     <td width="50%" valign="top">
       <h3>Reports, Print &amp; CSV Export</h3>
       <ul>
-        <li>Generate date-filtered reports across 5 categories: <strong>Patient</strong>, <strong>Appointment</strong>, <strong>Admission &amp; Bed</strong>, <strong>Doctor Roster</strong>, and <strong>Billing Summary</strong>.</li>
+        <li>Generate date-filtered reports across 7 categories: <strong>Patient</strong>, <strong>Appointment</strong>, <strong>Admission &amp; Bed</strong>, <strong>Doctor Roster</strong>, <strong>Billing Summary</strong>, <strong>Pharmacy Dispense</strong>, and <strong>Blood Bank Stock</strong>.</li>
         <li>Dedicated <code>@media print</code> stylesheet for clean paper/PDF printing.</li>
         <li>One-click <strong>Export CSV</strong> download for spreadsheet analysis.</li>
       </ul>
@@ -114,6 +114,8 @@
 | **Admissions** | `/admissions/` | Inpatient intake, automatic room occupancy sync & discharge tracking |
 | **Billing** | `/billing/list/` | Auto-calculated stay & prescription totals, discounts & payment status |
 | **Inventory** | `/inventory/` | Medicines & medical supplies with stock and expiry status alerts |
+| **Pharmacy** | `/pharmacy/` | Prescription dispensing, quick restocking & live inventory sync |
+| **Blood Bank** | `/blood-bank/` | Blood group stock matrix, donor registry & FIFO unit issue tracking |
 
 ---
 
@@ -129,7 +131,8 @@ flowchart LR
       A2["patients &amp; departments"]
       A3["consultations &amp; admissions"]
       A4["billing &amp; inventory"]
-      A5["reports &amp; analytics"]
+      A5["pharmacy &amp; bloodbank"]
+      A6["reports &amp; analytics"]
     end
 
     DB[("Database Layer<br/>Neon PostgreSQL · SQLite · MySQL")]

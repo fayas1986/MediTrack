@@ -10,11 +10,20 @@ from django.utils import timezone
 from accounts.models import DoctorProfile
 from admissions.models import Admission
 from billing.models import Billing
+from bloodbank.models import BloodUnit
 from consultations.models import Consultation
 from departments.models import Room
 from patients.models import Patient
+from pharmacy.models import PharmacyDispense
 from .models import ActivityLog
 from .utils import log_activity
+
+
+def _sanitize_csv_cell(value):
+    text = str(value) if value is not None else ''
+    if text and text[0] in ('=', '+', '-', '@', '\t', '\r'):
+        return "'" + text
+    return text
 
 
 def _parse_date(value, fallback):
@@ -102,6 +111,8 @@ def reports_view(request):
         ('admission', 'Admission & Bed Report'),
         ('doctor', 'Doctor Roster Report'),
         ('billing', 'Billing Summary Report'),
+        ('pharmacy', 'Pharmacy Dispense Report'),
+        ('bloodbank', 'Blood Bank Stock Report'),
     ]
     report_labels = dict(report_types)
 
@@ -205,6 +216,42 @@ def reports_view(request):
                 b.bill_date.strftime('%d-%m-%Y'),
             ])
 
+    elif report_type == 'pharmacy':
+        columns = ['Dispense ID', 'Patient', 'Medicine', 'Qty', 'Total ($)', 'Dispensed By', 'Date']
+        qs = (
+            PharmacyDispense.objects.select_related('patient', 'medicine')
+            .filter(dispensed_date__range=(from_date, to_date))
+            .order_by('-dispensed_date', '-dispense_id')
+        )
+        for d in qs:
+            rows.append([
+                d.dispense_code,
+                d.patient.patient_name,
+                d.medicine.medicine_name,
+                f'{d.quantity_dispensed} {d.medicine.unit}',
+                f'${d.total_amount}',
+                d.dispensed_by or '-',
+                d.dispensed_date.strftime('%d-%m-%Y'),
+            ])
+
+    elif report_type == 'bloodbank':
+        columns = ['Bag Code', 'Blood Group', 'Component', 'Volume (ml)', 'Expiry Date', 'Status', 'Donor']
+        qs = (
+            BloodUnit.objects.select_related('donor')
+            .filter(collection_date__range=(from_date, to_date))
+            .order_by('expiry_date', 'unit_id')
+        )
+        for u in qs:
+            rows.append([
+                u.bag_code,
+                u.blood_group,
+                u.component_type,
+                u.volume_ml,
+                u.expiry_date.strftime('%d-%m-%Y'),
+                u.status,
+                u.donor.donor_name if u.donor else 'External',
+            ])
+
     if request.GET.get('generated') == '1':
         log_activity(
             'report',
@@ -218,8 +265,9 @@ def reports_view(request):
         filename = f"{report_type}_report_{from_date.isoformat()}_to_{to_date.isoformat()}.csv"
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         writer = csv.writer(response)
-        writer.writerow(columns)
-        writer.writerows(rows)
+        writer.writerow([_sanitize_csv_cell(c) for c in columns])
+        for row in rows:
+            writer.writerow([_sanitize_csv_cell(cell) for cell in row])
         return response
 
     return render(request, 'reports/reports.html', {

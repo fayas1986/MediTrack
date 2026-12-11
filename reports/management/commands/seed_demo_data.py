@@ -8,10 +8,12 @@ from django.utils import timezone
 from accounts.models import AdminProfile, DoctorProfile, NurseProfile, UserProfile
 from admissions.models import Admission
 from billing.models import Billing
+from bloodbank.models import BloodDonor, BloodRequest, BloodUnit
 from consultations.models import Consultation, MedicalRecord, Prescription, PrescriptionItem
 from departments.models import Department, Room
 from inventory.models import InventoryMedicine, Supplies
 from patients.models import Patient
+from pharmacy.models import PharmacyDispense
 from reports.models import ActivityLog, HospitalSettings
 
 
@@ -320,6 +322,87 @@ class Command(BaseCommand):
                 discount=Decimal('0.00'),
                 payment_status='Unpaid',
             )
+
+        # Pharmacy Dispenses (connected to shared InventoryMedicine)
+        if PharmacyDispense.objects.count() == 0 and patients:
+            meds = list(InventoryMedicine.objects.order_by('medicine_id'))
+            rx_first = Prescription.objects.first()
+            if meds:
+                PharmacyDispense.objects.create(
+                    patient=patients[0],
+                    prescription=rx_first,
+                    medicine=meds[0],
+                    quantity_dispensed=10,
+                    unit_price_at_dispense=meds[0].unit_price,
+                    dispensed_by='Admin Pharmacist',
+                    dispensed_date=date(2025, 1, 10),
+                    notes='5-day fever course post meals',
+                )
+            if len(meds) > 1 and len(patients) > 1:
+                PharmacyDispense.objects.create(
+                    patient=patients[1],
+                    medicine=meds[1],
+                    quantity_dispensed=6,
+                    unit_price_at_dispense=meds[1].unit_price,
+                    dispensed_by='Admin Pharmacist',
+                    dispensed_date=date(2025, 1, 14),
+                    notes='Standard antibiotic course',
+                )
+
+        # Blood Bank Donors, Units & Requests
+        if BloodDonor.objects.count() == 0:
+            today_d = timezone.localdate()
+            donors_seed = [
+                ('Karan Malhotra', 'O+', 29, 'Male', '9811001122', 'karan.m@example.com', today_d - timedelta(days=95), True),
+                ('Neha Nair', 'A+', 26, 'Female', '9811002233', 'neha.n@example.com', today_d - timedelta(days=120), True),
+                ('Imran Qureshi', 'B+', 34, 'Male', '9811003344', 'imran.q@example.com', today_d - timedelta(days=105), True),
+                ('Divya Menon', 'AB-', 31, 'Female', '9811004455', 'divya.m@example.com', today_d - timedelta(days=140), True),
+            ]
+            created_donors = []
+            for d_name, bg, d_age, d_gender, d_phone, d_email, last_don, elig in donors_seed:
+                created_donors.append(
+                    BloodDonor.objects.create(
+                        donor_name=d_name,
+                        blood_group=bg,
+                        age=d_age,
+                        gender=d_gender,
+                        phone=d_phone,
+                        email=d_email,
+                        last_donation_date=last_don,
+                        eligible=elig,
+                    )
+                )
+
+            units_seed = [
+                ('BAG-2026-101', 'O+', 'Whole Blood', created_donors[0], 350, today_d - timedelta(days=3), today_d + timedelta(days=28), 'Available'),
+                ('BAG-2026-102', 'O+', 'Packed RBC', created_donors[0], 300, today_d - timedelta(days=5), today_d + timedelta(days=5), 'Available'),
+                ('BAG-2026-103', 'A+', 'Whole Blood', created_donors[1], 350, today_d - timedelta(days=2), today_d + timedelta(days=32), 'Available'),
+                ('BAG-2026-104', 'B+', 'Fresh Frozen Plasma', created_donors[2], 250, today_d - timedelta(days=4), today_d + timedelta(days=60), 'Available'),
+                ('BAG-2026-105', 'AB-', 'Platelets', created_donors[3], 220, today_d - timedelta(days=1), today_d + timedelta(days=4), 'Available'),
+            ]
+            for b_code, bg, comp, d_obj, vol, col_d, exp_d, st in units_seed:
+                BloodUnit.objects.create(
+                    bag_code=b_code,
+                    blood_group=bg,
+                    component_type=comp,
+                    donor=d_obj,
+                    volume_ml=vol,
+                    collection_date=col_d,
+                    expiry_date=exp_d,
+                    status=st,
+                )
+
+            if patients:
+                BloodRequest.objects.create(
+                    patient=patients[1],
+                    blood_group='O+',
+                    component_type='Whole Blood',
+                    units_requested=1,
+                    urgency='Urgent',
+                    status='Pending',
+                    request_date=today_d,
+                    notes='Pre-operative cardiac standby unit',
+                )
 
         # Recent Activities matching screenshot
         if ActivityLog.objects.count() == 0:

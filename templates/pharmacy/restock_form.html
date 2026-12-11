@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Pharmacy | MediTrack{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-title">{{ title }}</div>
+    <div class="form-subtitle">Add incoming pharmacy batch quantities directly into the shared Hospital Medicine Inventory.</div>
+
+    {% if form.non_field_errors %}
+    <div class="error-msg" role="alert">
+        {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" data-loading-submit>
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <small style="color:#64748b;">{{ field.help_text }}</small>
+            {% endif %}
+            {% for error in field.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="actions" style="margin-top:1.5rem;">
+            <button type="submit" class="btn btn-primary" data-loading-text="Updating Stock...">Add to Stock</button>
+            <a href="{% url 'pharmacy_home' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

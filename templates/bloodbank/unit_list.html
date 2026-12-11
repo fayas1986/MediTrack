@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Blood Bag Inventory | Blood Bank | MediTrack{% endblock %}
+
+{% block content %}
+<div class="page-header-row reveal-stagger" style="--i:0;">
+    <div>
+        <h1 class="section-title">Blood Bag Units</h1>
+        <p class="section-subtitle">Track individual blood bags sorted by earliest expiry (FIFO).</p>
+    </div>
+    <div class="actions">
+        <a href="{% url 'bloodbank_unit_create' %}" class="btn btn-primary">+ Add Blood Bag</a>
+        <a href="{% url 'bloodbank_home' %}" class="btn btn-secondary">Back to Blood Bank</a>
+    </div>
+</div>
+
+<form method="GET" class="search-bar-grid reveal-stagger" style="--i:1;">
+    <div class="search-input-wrap">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search bag code, component, or donor..." class="form-control" data-shortcut-search>
+        <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <select name="group" class="form-select" aria-label="Filter blood group">
+        <option value="">All Blood Groups</option>
+        {% for g in blood_groups %}
+            <option value="{{ g }}" {% if group_filter == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+    </select>
+    <select name="status" class="form-select" aria-label="Filter unit status">
+        <option value="">All Statuses</option>
+        {% for s in status_choices %}
+            <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or group_filter or status_filter %}
+        <a href="{% url 'bloodbank_unit_list' %}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-card reveal-stagger" style="--i:2;">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bag Code</th>
+                    <th>Group</th>
+                    <th>Component</th>
+                    <th>Volume</th>
+                    <th>Donor</th>
+                    <th>Collected</th>
+                    <th>Expiry</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in units %}
+                <tr>
+                    <td><span class="code-pill">{{ u.bag_code }}</span></td>
+                    <td><strong>{{ u.blood_group }}</strong></td>
+                    <td>{{ u.component_type }}</td>
+                    <td class="tabular-nums">{{ u.volume_ml }} ml</td>
+                    <td>{{ u.donor.donor_name|default:"External" }}</td>
+                    <td class="mono" style="font-size:0.85rem; color:#475569;">{{ u.collection_date|date:"d-m-Y" }}</td>
+                    <td class="mono" style="font-size:0.85rem; color:#475569;">{{ u.expiry_date|date:"d-m-Y" }}</td>
+                    <td>
+                        {% if u.status == 'Issued' %}
+                            <span class="badge badge-neutral">Issued</span>
+                        {% elif u.expiry_date < today or u.status == 'Expired' %}
+                            <span class="badge badge-danger">Expired</span>
+                        {% elif u.status == 'Reserved' %}
+                            <span class="badge badge-warning">Reserved</span>
+                        {% else %}
+                            <span class="badge badge-success">{{ u.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'bloodbank_unit_edit' u.unit_id %}" class="btn btn-secondary">Edit</a>
+                            <a href="{% url 'bloodbank_unit_delete' u.unit_id %}" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-state">No blood bag units found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

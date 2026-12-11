@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}Pharmacy | MediTrack{% endblock %}
+
+{% block content %}
+<div class="page-header-row reveal-stagger" style="--i:0;">
+    <div>
+        <h1 class="section-title">Pharmacy &amp; Dispensing</h1>
+        <p class="section-subtitle">Clinical medicine shelf synced live with Hospital Inventory and patient prescriptions.</p>
+    </div>
+    <div class="actions">
+        <a href="{% url 'pharmacy_dispense' %}" class="btn btn-primary">+ Dispense Medicine</a>
+        <a href="{% url 'pharmacy_restock' %}" class="btn btn-secondary">+ Restock Shelf</a>
+        <a href="{% url 'medicine_list' %}" class="btn btn-secondary">Inventory Catalog</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a href="{% url 'pharmacy_home' %}" class="kpi-card kpi-patients reveal-stagger" style="--i:1;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.5 20.5 19 12a4.95 4.95 0 1 0-7-7L3.5 13.5a4.95 4.95 0 1 0 7 7Z"/>
+                    <path d="m8.5 8.5 7 7"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Active SKUs</div>
+        <div class="kpi-value" data-countup="{{ total_medicines }}">{{ total_medicines }}</div>
+    </a>
+
+    <a href="{% url 'pharmacy_home' %}?stock=low" class="kpi-card kpi-doctors reveal-stagger" style="--i:2;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Low Stock (&le; 20)</div>
+        <div class="kpi-value" data-countup="{{ low_stock_count }}">{{ low_stock_count }}</div>
+    </a>
+
+    <a href="{% url 'pharmacy_home' %}?stock=expiring" class="kpi-card kpi-beds reveal-stagger" style="--i:3;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Expiring (&le; 30d)</div>
+        <div class="kpi-value" data-countup="{{ expiring_soon_count }}">{{ expiring_soon_count }}</div>
+    </a>
+
+    <a href="{% url 'reports_home' %}?report_type=pharmacy" class="kpi-card kpi-appointments reveal-stagger" style="--i:4;">
+        <div class="kpi-top">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-label">Dispenses (${{ total_revenue }})</div>
+        <div class="kpi-value" data-countup="{{ total_dispenses }}">{{ total_dispenses }}</div>
+    </a>
+</div>
+
+<form method="GET" class="search-bar-grid reveal-stagger" style="--i:5;">
+    <div class="search-input-wrap">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search medicine, category, or patient..." class="form-control" data-shortcut-search>
+        <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <select name="stock" class="form-select" aria-label="Filter stock status">
+        <option value="">All Stock States</option>
+        <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Low Stock (&le; 20)</option>
+        <option value="expiring" {% if stock_filter == 'expiring' %}selected{% endif %}>Expiring Within 30 Days</option>
+        <option value="expired" {% if stock_filter == 'expired' %}selected{% endif %}>Expired Batches</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or stock_filter %}
+        <a href="{% url 'pharmacy_home' %}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-card reveal-stagger" style="--i:6; margin-bottom:1.5rem;">
+    <div style="padding:1rem 1.25rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:1.05rem; font-weight:700;">Pharmacy Shelf (Shared Inventory)</h2>
+        {% if expired_count %}
+            <span class="badge badge-danger">{{ expired_count }} Expired</span>
+        {% endif %}
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th>On Hand</th>
+                    <th>Unit Price</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for med in medicines %}
+                <tr>
+                    <td><span class="code-pill">MED{{ med.medicine_id|stringformat:"03d" }}</span></td>
+                    <td><strong>{{ med.medicine_name }}</strong></td>
+                    <td>{{ med.category }}</td>
+                    <td class="tabular-nums">{{ med.quantity }} {{ med.unit }}</td>
+                    <td class="mono">${{ med.unit_price }}</td>
+                    <td class="mono" style="font-size:0.85rem; color:#475569;">{{ med.expiry_date|date:"d-m-Y" }}</td>
+                    <td>
+                        {% if med.expiry_date < today %}
+                            <span class="badge badge-danger">Expired</span>
+                        {% elif med.quantity == 0 %}
+                            <span class="badge badge-danger">Out of Stock</span>
+                        {% elif med.quantity <= 20 %}
+                            <span class="badge badge-warning">Low Stock</span>
+                        {% elif med.expiry_date <= soon_cutoff %}
+                            <span class="badge badge-warning">Expiring Soon</span>
+                        {% else %}
+                            <span class="badge badge-success">Available</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'pharmacy_dispense' %}?medicine={{ med.medicine_id }}" class="btn btn-primary">Dispense</a>
+                            <a href="{% url 'pharmacy_restock' %}?medicine={{ med.medicine_id }}" class="btn btn-secondary">Restock</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">No medicines matched the selected filter.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="table-card reveal-stagger" style="--i:7;">
+    <div style="padding:1rem 1.25rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:1.05rem; font-weight:700;">Dispense Ledger</h2>
+        <span class="panel-chip">Recent 30 Transactions</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Patient</th>
+                    <th>Medicine</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Prescription</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in dispenses %}
+                <tr>
+                    <td><span class="code-pill">{{ d.dispense_code }}</span></td>
+                    <td><strong>{{ d.patient.patient_name }}</strong></td>
+                    <td>{{ d.medicine.medicine_name }}</td>
+                    <td class="tabular-nums">{{ d.quantity_dispensed }} {{ d.medicine.unit }}</td>
+                    <td class="mono">${{ d.total_amount }}</td>
+                    <td>{% if d.prescription %}RX{{ d.prescription.prescription_id|stringformat:"03d" }}{% else %}Walk-in{% endif %}</td>
+                    <td class="mono" style="font-size:0.85rem; color:#475569;">{{ d.dispensed_date|date:"d-m-Y" }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'pharmacy_dispense_edit' d.dispense_id %}" class="btn btn-secondary">Edit</a>
+                            <a href="{% url 'pharmacy_dispense_delete' d.dispense_id %}" class="btn btn-danger">Reverse</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">No dispense records found yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

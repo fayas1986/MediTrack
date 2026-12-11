@@ -11,6 +11,8 @@ class ActivityLog(models.Model):
         ('admission', 'Admission'),
         ('billing', 'Billing'),
         ('staff', 'Staff'),
+        ('pharmacy', 'Pharmacy'),
+        ('bloodbank', 'Blood Bank'),
     ]
 
     event_type = models.CharField(max_length=30, choices=EVENT_TYPES, default='patient')

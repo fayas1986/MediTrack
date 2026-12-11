@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Blood Donors | Blood Bank | MediTrack{% endblock %}
+
+{% block content %}
+<div class="page-header-row reveal-stagger" style="--i:0;">
+    <div>
+        <h1 class="section-title">Blood Donor Registry</h1>
+        <p class="section-subtitle">Manage registered donors, blood types, donation dates, and eligibility status.</p>
+    </div>
+    <div class="actions">
+        <a href="{% url 'bloodbank_donor_create' %}" class="btn btn-primary">+ Register Donor</a>
+        <a href="{% url 'bloodbank_home' %}" class="btn btn-secondary">Back to Blood Bank</a>
+    </div>
+</div>
+
+<form method="GET" class="search-bar-grid reveal-stagger" style="--i:1;">
+    <div class="search-input-wrap">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search donor name or phone..." class="form-control" data-shortcut-search>
+        <span class="kbd-hint" aria-hidden="true">/</span>
+    </div>
+    <select name="group" class="form-select" aria-label="Filter blood group">
+        <option value="">All Blood Groups</option>
+        {% for g in blood_groups %}
+            <option value="{{ g }}" {% if group_filter == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or group_filter %}
+        <a href="{% url 'bloodbank_donor_list' %}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-card reveal-stagger" style="--i:2;">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Donor Name</th>
+                    <th>Blood Group</th>
+                    <th>Age / Gender</th>
+                    <th>Phone</th>
+                    <th>Last Donation</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in donors %}
+                <tr>
+                    <td><span class="code-pill">{{ d.donor_code }}</span></td>
+                    <td><strong>{{ d.donor_name }}</strong></td>
+                    <td><strong>{{ d.blood_group }}</strong></td>
+                    <td>{{ d.age }} / {{ d.gender }}</td>
+                    <td class="mono">{{ d.phone }}</td>
+                    <td class="mono" style="font-size:0.85rem; color:#475569;">{{ d.last_donation_date|date:"d-m-Y"|default:"—" }}</td>
+                    <td>
+                        {% if d.eligible %}
+                            <span class="badge badge-success">Eligible</span>
+                        {% else %}
+                            <span class="badge badge-neutral">Deferred</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'bloodbank_donor_edit' d.donor_id %}" class="btn btn-secondary">Edit</a>
+                            <a href="{% url 'bloodbank_donor_delete' d.donor_id %}" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-state">No blood donors found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

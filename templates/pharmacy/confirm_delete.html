@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Reversal | Pharmacy | MediTrack{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width:500px;">
+    <div class="form-title">Confirm Dispense Reversal</div>
+    <div class="form-subtitle">Reversing <strong>{{ object_name }}</strong> will delete this dispense record and restore its units back to medicine inventory.</div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="actions" style="margin-top:1.5rem;">
+            <button type="submit" class="btn btn-danger">Yes, Reverse &amp; Restore Stock</button>
+            <a href="{% url cancel_url %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

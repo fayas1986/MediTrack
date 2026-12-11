@@ -22,4 +22,6 @@ urlpatterns = [
     path('reports/', include('reports.urls')),
     path('billing/', include('billing.urls')),
     path('inventory/', include('inventory.urls')),
+    path('pharmacy/', include('pharmacy.urls')),
+    path('blood-bank/', include('bloodbank.urls')),
 ]
